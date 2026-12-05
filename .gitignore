@@ -1,0 +1,7 @@
+node_modules
+dist
+scripts/.pageview-cache.json
+scripts/__pycache__/
+.DS_Store
+*.log
+__pycache__/
