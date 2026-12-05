@@ -16,7 +16,9 @@ type SavedRun = {
   agreement: { contentHybrid: number; collaborativeHybrid: number; popularityHybrid: number };
 };
 
-const LOG_KEY = "mini-netflix-experiments-v1";
+function logKey(userId: string) {
+  return `mini-netflix-experiments-v1:${userId}`;
+}
 const METHODS: { id: Method; title: string; copy: string }[] = [
   { id: "content", title: "Content", copy: "62% TF–IDF cosine and 38% genre overlap." },
   { id: "collaborative", title: "Item–item", copy: "Co-watch cosine on a simulated 96-viewer cohort. Top 80 neighbors." },
@@ -24,9 +26,9 @@ const METHODS: { id: Method; title: string; copy: string }[] = [
   { id: "hybrid", title: "Hybrid", copy: "Weighted sum of the three scores after each is scaled to 0–1." },
 ];
 
-function readLog(): SavedRun[] {
+function readLog(userId: string): SavedRun[] {
   try {
-    const raw = localStorage.getItem(LOG_KEY);
+    const raw = localStorage.getItem(logKey(userId));
     const parsed = raw ? (JSON.parse(raw) as SavedRun[]) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -34,14 +36,24 @@ function readLog(): SavedRun[] {
   }
 }
 
-export function Experiments({ engine, profile, onOpen }: { engine: Engine; profile: Profile; onOpen: (id: string) => void }) {
+export function Experiments({
+  engine,
+  profile,
+  userId,
+  onOpen,
+}: {
+  engine: Engine;
+  profile: Profile;
+  userId: string;
+  onOpen: (id: string) => void;
+}) {
   const [mode, setMode] = useState<"seed" | "profile">(profile.watched.length || profile.liked.length ? "profile" : "seed");
   const [seedQuery, setSeedQuery] = useState("");
   const [seedId, setSeedId] = useState(engine.trending(1)[0]?.id ?? "");
   const [weights, setWeights] = useState<Weights>(DEFAULT_WEIGHTS);
   const [diversify, setDiversify] = useState(false);
   const [hideHistory, setHideHistory] = useState(true);
-  const [log, setLog] = useState<SavedRun[]>(readLog);
+  const [log, setLog] = useState<SavedRun[]>(() => readLog(userId));
   const [bakeoff, setBakeoff] = useState<BakeoffReport | null>(null);
   const [baking, setBaking] = useState(false);
 
@@ -70,7 +82,7 @@ export function Experiments({ engine, profile, onOpen }: { engine: Engine; profi
     };
     const next = [run, ...log].slice(0, 30);
     setLog(next);
-    localStorage.setItem(LOG_KEY, JSON.stringify(next));
+    localStorage.setItem(logKey(userId), JSON.stringify(next));
   };
 
   const download = () => {

@@ -6,6 +6,25 @@ Posters are loaded from Wikimedia. The app does not stream video.
 
 ## Run it
 
+Docker is the path that needs nothing else installed:
+
+```bash
+docker compose up --build
+```
+
+Open http://127.0.0.1:8000. The image builds the UI, then serves it with the uv project.
+
+With uv on the machine (and Node, the first time, so the UI can be built):
+
+```bash
+uv sync
+uv run mini-netflix
+```
+
+That listens on http://127.0.0.1:8000. If `dist/` is missing and `npm` is available, the command installs the JavaScript dependencies and builds before it serves. `uv run mini-netflix --dev` starts the Vite dev server instead.
+
+Frontend-only development still works:
+
 ```bash
 npm install
 npm test
@@ -13,6 +32,18 @@ npm run dev
 ```
 
 Open the URL Vite prints (http://127.0.0.1:5173).
+
+### Demo accounts
+
+Sign in with one of five local accounts. The password for each is `demo`. Histories stay in the browser, one per account.
+
+| Username | Name | Starter taste |
+| --- | --- | --- |
+| ava | Ava Chen | Science fiction and thrillers |
+| marcus | Marcus Hale | Action and war |
+| priya | Priya Shah | Romance and comedy |
+| jonah | Jonah Ellis | Horror and mystery |
+| lila | Lila Ortega | Animation, family, and fantasy |
 
 - **Browse** shows a featured title, top picks, genre shelves, and a "because you watched" row after you mark something.
 - **Search** runs lexical search and TF–IDF on the same query.

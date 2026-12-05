@@ -7,6 +7,8 @@ import { Docs } from "./pages/Docs";
 import { Experiments } from "./pages/Experiments";
 import { Library } from "./pages/Library";
 import { SearchPage } from "./pages/SearchPage";
+import { readSession, writeSession, type Account } from "./accounts";
+import { Login } from "./pages/Login";
 import { useProfile } from "./profile";
 import type { Movie } from "./types";
 
@@ -19,7 +21,8 @@ function readRoute(): Route {
 
 export function App() {
   const engine = useMemo(() => createEngine(movies as Movie[]), []);
-  const { profile, toggle, clear } = useProfile();
+  const [account, setAccount] = useState<Account | null>(() => readSession());
+  const { profile, toggle, clear, restore } = useProfile(account?.id ?? "ava");
   const [route, setRoute] = useState<Route>(readRoute);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [headerQuery, setHeaderQuery] = useState(route.query);
@@ -42,6 +45,23 @@ export function App() {
   }, []);
 
   const open = (id: string) => setActiveId(id);
+  const signIn = (next: Account) => {
+    writeSession(next);
+    setAccount(next);
+  };
+  const signOut = () => {
+    writeSession(null);
+    setAccount(null);
+    setActiveId(null);
+  };
+
+  if (!account) {
+    return (
+      <div className="app">
+        <Login onSignIn={signIn} />
+      </div>
+    );
+  }
 
   return (
     <div className="app">
@@ -83,6 +103,12 @@ export function App() {
             onChange={(event) => setHeaderQuery(event.target.value)}
           />
         </form>
+        <div className="who">
+          <span>{account.name}</span>
+          <button type="button" className="nav" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       </header>
 
       {route.path === "/search" ? (
@@ -98,8 +124,19 @@ export function App() {
           onOpen={open}
         />
       ) : null}
-      {route.path === "/experiments" ? <Experiments engine={engine} profile={profile} onOpen={open} /> : null}
-      {route.path === "/library" ? <Library engine={engine} profile={profile} onOpen={open} onClear={clear} /> : null}
+      {route.path === "/experiments" ? (
+        <Experiments key={account.id} engine={engine} profile={profile} userId={account.id} onOpen={open} />
+      ) : null}
+      {route.path === "/library" ? (
+        <Library
+          engine={engine}
+          profile={profile}
+          accountName={account.name}
+          onOpen={open}
+          onClear={clear}
+          onRestore={restore}
+        />
+      ) : null}
       {route.path === "/docs" ? <Docs /> : null}
       {route.path !== "/search" && route.path !== "/experiments" && route.path !== "/library" && route.path !== "/docs" ? (
         <Browse engine={engine} profile={profile} onOpen={open} onToggle={toggle} />

@@ -1,39 +1,66 @@
-import { useEffect, useState } from "react";
-import { EMPTY_PROFILE, type Profile } from "./types";
+import { useEffect, useRef, useState } from "react";
+import movies from "./data/movies.json";
+import { ACCOUNTS, starterProfile } from "./accounts";
+import { EMPTY_PROFILE, type Movie, type Profile } from "./types";
 
-const KEY = "mini-netflix-profile-v1";
+const catalog = movies as Movie[];
 
-function readProfile(): Profile {
+function storageKey(userId: string) {
+  return `mini-netflix-profile-v2:${userId}`;
+}
+
+function parseProfile(raw: string | null, userId: string): Profile {
+  if (!raw) return seedFor(userId);
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...EMPTY_PROFILE };
     const parsed = JSON.parse(raw) as Partial<Profile>;
     return {
-      watched: Array.isArray(parsed.watched) ? parsed.watched.filter((id) => typeof id === "string") : [],
-      liked: Array.isArray(parsed.liked) ? parsed.liked.filter((id) => typeof id === "string") : [],
-      list: Array.isArray(parsed.list) ? parsed.list.filter((id) => typeof id === "string") : [],
+      watched: strings(parsed.watched),
+      liked: strings(parsed.liked),
+      list: strings(parsed.list),
     };
   } catch {
-    return { ...EMPTY_PROFILE };
+    return seedFor(userId);
   }
 }
 
-export function useProfile() {
-  const [profile, setProfile] = useState<Profile>(readProfile);
+function strings(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+}
+
+function seedFor(userId: string): Profile {
+  const account = ACCOUNTS.find((item) => item.id === userId);
+  return account ? starterProfile(account, catalog) : { ...EMPTY_PROFILE };
+}
+
+export function useProfile(userId: string) {
+  const [profile, setProfile] = useState<Profile>(() => parseProfile(localStorage.getItem(storageKey(userId)), userId));
+  const activeUser = useRef(userId);
+
+  if (activeUser.current !== userId) {
+    activeUser.current = userId;
+    setProfile(parseProfile(localStorage.getItem(storageKey(userId)), userId));
+  }
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(profile));
-  }, [profile]);
+    const key = storageKey(userId);
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify(seedFor(userId)));
+    }
+  }, [userId]);
 
-  const toggle = (field: keyof Profile, id: string) => {
-    setProfile((current) => {
-      const has = current[field].includes(id);
-      const next = has ? current[field].filter((item) => item !== id) : [...current[field], id];
-      return { ...current, [field]: next };
-    });
+  const write = (next: Profile) => {
+    localStorage.setItem(storageKey(userId), JSON.stringify(next));
+    setProfile(next);
   };
 
-  const clear = () => setProfile({ watched: [], liked: [], list: [] });
+  const toggle = (field: keyof Profile, id: string) => {
+    const has = profile[field].includes(id);
+    const nextField = has ? profile[field].filter((item) => item !== id) : [...profile[field], id];
+    write({ ...profile, [field]: nextField });
+  };
 
-  return { profile, toggle, clear };
+  const clear = () => write({ watched: [], liked: [], list: [] });
+  const restore = () => write(seedFor(userId));
+
+  return { profile, toggle, clear, restore };
 }

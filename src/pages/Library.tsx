@@ -5,13 +5,17 @@ import { MovieRow } from "../components/Row";
 export function Library({
   engine,
   profile,
+  accountName,
   onOpen,
   onClear,
+  onRestore,
 }: {
   engine: Engine;
   profile: Profile;
+  accountName: string;
   onOpen: (id: string) => void;
   onClear: () => void;
+  onRestore: () => void;
 }) {
   const resolve = (ids: string[]) =>
     ids
@@ -23,15 +27,21 @@ export function Library({
   return (
     <main className="page">
       <header className="page-intro">
-        <p className="eyebrow">Your browser profile</p>
+        <p className="eyebrow">{accountName}</p>
         <h1>History that feeds the ranker</h1>
         <p>
-          Watches weight a title at 1, likes at 1.7, and My List at 0.45. The profile never leaves this browser.
-          Clearing it returns Top picks to the cold-start popularity row.
+          Watches weight a title at 1, likes at 1.7, and My List at 0.45. This history belongs to {accountName} and
+          stays in this browser. Each demo account starts with films in their genres. Clearing it returns Top picks to
+          the cold-start popularity row.
         </p>
-        <button type="button" className="btn ghost" onClick={onClear} disabled={empty}>
-          Clear history
-        </button>
+        <div className="hero-actions">
+          <button type="button" className="btn ghost" onClick={onClear} disabled={empty}>
+            Clear history
+          </button>
+          <button type="button" className="btn ghost" onClick={onRestore}>
+            Restore starter history
+          </button>
+        </div>
       </header>
       {empty ? <p className="empty">Nothing saved yet. Open a title and mark it watched or liked.</p> : null}
       <MovieRow title="Watched" movies={resolve(profile.watched)} onOpen={onOpen} />

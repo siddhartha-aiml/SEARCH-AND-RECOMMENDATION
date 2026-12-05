@@ -8,7 +8,7 @@ Each film has a title, year, genres, a short cast list, a Wikipedia lead paragra
 
 - Metadata and posters come from the MIT-licensed [Wikipedia movie dump](https://github.com/servant-42/wikipedia-movie-data). Posters are loaded from Wikimedia at 330 pixels wide. The image files are not stored in this repository.
 - `views` is the sum of English Wikipedia human pageviews for that article during calendar year 2025 (`all-access`, agent `user`). That is encyclopedia attention, not box office and not a streaming chart.
-- Your profile (watched, liked, my list) lives in `localStorage` under `mini-netflix-profile-v1`.
+- Sign in as one of five local demo accounts (password `demo`). Each account starts with a watch history in its genres. That profile lives in this browser under `mini-netflix-profile-v2:<account>`. Signing out does not delete it.
 
 Films were chosen so the shelves are not only dramas: each title is filed under its rarest genre quota, then kept if it was among the most-viewed candidates in that quota and the poster URL returned an image.
 

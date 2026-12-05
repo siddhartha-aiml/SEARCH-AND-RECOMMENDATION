@@ -1,6 +1,6 @@
 # How to read an experiment
 
-The Experiments page is a bench for the four rankers in [RECOMMENDATION.md](RECOMMENDATION.md). Nothing is sent to a server. Saved runs stay in this browser under `mini-netflix-experiments-v1`.
+The Experiments page is a bench for the four rankers in [RECOMMENDATION.md](RECOMMENDATION.md). Nothing is sent to a server. Sign in as one of the five demo accounts first. Saved runs stay in this browser under `mini-netflix-experiments-v1:<account>`.
 
 ## Set up a run
 
