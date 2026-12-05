@@ -14,6 +14,19 @@ docker compose up --build
 
 Open http://127.0.0.1:8000. The image builds the UI, then serves it with the uv project.
 
+Podman uses the same Compose file:
+
+```bash
+podman compose up --build -d
+```
+
+Or, without Compose:
+
+```bash
+podman build -t mini-netflix .
+podman run -d --name mini-netflix -p 8000:8000 mini-netflix
+```
+
 With uv on the machine (and Node, the first time, so the UI can be built):
 
 ```bash
